@@ -41,7 +41,7 @@ An object of class `fmisc_agent_result`, a list with:
 - `value`:
 
   The structured output, parsed by
-  [`jsonlite::fromJSON()`](https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html)
+  [`jsonlite::fromJSON()`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html)
   with default simplification (arrays of objects become data frames).
 
 - `cost_usd`:

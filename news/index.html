@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fmisc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,11 @@
       <small>Source: <a href="https://github.com/fabiandistler/fmisc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.1" id="fmisc-031">fmisc 0.3.1<a class="anchor" aria-label="anchor" href="#fmisc-031"></a></h2>
+<ul><li>
+<code><a href="../reference/use_make2.html">use_make2()</a></code> writes a Makefile that keeps the pkgdown site out of <code>docs/</code>, so hand-written documentation there such as <code>docs/adr/</code> survives: <code>make clean</code> removes <code>_site/</code> instead of <code>docs/</code>, <code>make site</code> and <code>make site-preview</code> build into <code>_site/</code> whatever <code>_pkgdown.yml</code> says, and <code>make setup-ci</code> calls <code>usethis::use_pkgdown(destdir = '_site')</code>. A Makefile written by an earlier version still deletes <code>docs/</code> on <code>make clean</code>; replace it with <code>use_make2(overwrite = TRUE)</code> (<a href="https://github.com/fabiandistler/fmisc/issues/86" class="external-link">#86</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="fmisc-030">fmisc 0.3.0<a class="anchor" aria-label="anchor" href="#fmisc-030"></a></h2>
 <div class="section level3">

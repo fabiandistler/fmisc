@@ -1,5 +1,17 @@
 # Changelog
 
+## fmisc 0.3.1
+
+- [`use_make2()`](https://fabiandistler.github.io/fmisc/reference/use_make2.md)
+  writes a Makefile that keeps the pkgdown site out of `docs/`, so
+  hand-written documentation there such as `docs/adr/` survives:
+  `make clean` removes `_site/` instead of `docs/`, `make site` and
+  `make site-preview` build into `_site/` whatever `_pkgdown.yml` says,
+  and `make setup-ci` calls `usethis::use_pkgdown(destdir = '_site')`. A
+  Makefile written by an earlier version still deletes `docs/` on
+  `make clean`; replace it with `use_make2(overwrite = TRUE)`
+  ([\#86](https://github.com/fabiandistler/fmisc/issues/86)).
+
 ## fmisc 0.3.0
 
 ### Breaking changes
