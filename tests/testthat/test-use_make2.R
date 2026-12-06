@@ -2,8 +2,8 @@
 # hand-written documentation.
 
 local_make_package <- function(env = parent.frame()) {
-  skip_if_not_installed("withr")
-  skip_if(!nzchar(Sys.which("make")), "make is not available")
+  testthat::skip_if_not_installed("withr")
+  testthat::skip_if(!nzchar(Sys.which("make")), "make is not available")
 
   pkg_dir <- withr::local_tempdir(.local_envir = env)
   writeLines(
