@@ -1,0 +1,20 @@
+# release - caller of the factory's release workflow in fabiandistler/agents
+# (factory-release.yml, ADR-0034 there): the merge of a release PR into main
+# is tagged and released once the merge commit's other push checks pass; any
+# other push ends idle. Deleting this file opts out: the release-pr skill's
+# `tag` step is manual again.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release:
+    # This caps the called job's permissions, which asks for exactly these.
+    permissions:
+      contents: write
+      actions: read
+    uses: fabiandistler/agents/.github/workflows/factory-release.yml@85cf23b5d854056d841435417b9a6cd824282da2 # v0.2.0
