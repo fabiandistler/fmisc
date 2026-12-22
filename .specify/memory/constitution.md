@@ -15,7 +15,7 @@ All code must pass `devtools::check()` with zero errors and minimal warnings. Us
 Each utility must have a single, well-defined responsibility. Functions must follow argument ordering: data → descriptors → details. No "org-only" utilities; all tools must be reusable and independently testable. Breaking changes require version bumping (MAJOR.MINOR.PATCH) and explicit documentation.
 
 ### V. Development Workflow & Review Discipline
-All changes to main require: (1) feature branch off main, (2) new tests, (3) full test suite passing, (4) check output clean, (5) PR created and linked to issue. Code review required. Auto-commit on PR merge. R >= 3.5.0 minimum version target.
+All changes to main require: (1) feature branch off main, (2) new tests, (3) full test suite passing, (4) check output clean, (5) PR created and linked to issue. Code review required. Auto-commit on PR merge. R >= 4.1 minimum version target.
 
 ## R Ecosystem Standards
 
