@@ -19,7 +19,7 @@ Imports:
     data.table,
     foreach,
     gert,
-    gh,
+    gh (>= 1.5.0),
     memoise,
     Rcpp,
     stats,
@@ -38,7 +38,7 @@ Suggests:
     testthat (>= 3.0.0),
     withr,
     yaml,
-    jsonlite,
+    jsonlite (>= 1.8.8),
     processx
 VignetteBuilder: knitr
 LinkingTo:
