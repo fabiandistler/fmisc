@@ -1,6 +1,6 @@
 Package: fmisc
 Title: Miscellaneous R Utilities
-Version: 0.3.1
+Version: 0.4.0
 Authors@R:
     person("Fabian", "Distler", , "fdistlermpi@gmail.com", role = c("aut", "cre"))
 Description: Miscellaneous utilities for software development in R:
@@ -12,14 +12,14 @@ License: MIT + file LICENSE
 URL: https://github.com/fabiandistler/fmisc, https://fabiandistler.github.io/fmisc/
 BugReports: https://github.com/fabiandistler/fmisc/issues
 Depends:
-    R (>= 3.5.0)
+    R (>= 4.1)
 Imports:
     cachem,
     cli,
     data.table,
     foreach,
     gert,
-    gh,
+    gh (>= 1.5.0),
     memoise,
     Rcpp,
     stats,
@@ -38,7 +38,7 @@ Suggests:
     testthat (>= 3.0.0),
     withr,
     yaml,
-    jsonlite,
+    jsonlite (>= 1.8.8),
     processx
 VignetteBuilder: knitr
 LinkingTo:
