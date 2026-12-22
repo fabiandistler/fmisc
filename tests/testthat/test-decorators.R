@@ -418,6 +418,14 @@ test_that("with_rate_limit waits until the oldest call leaves the window", {
   expect_equal(clock$sleeps, 7)
 })
 
+test_that("with_rate_limit frees a slot when the oldest call is period old", {
+  g <- with_rate_limit(function() "ok", n = 1, period = 10, .wait = FALSE)
+  clock <- install_fake_clock(g)
+  g()
+  clock$advance(10)
+  expect_no_error(g())
+})
+
 test_that("with_rate_limit keeps the calls still in the window after a wait", {
   g <- with_rate_limit(function() "ok", n = 2, period = 10)
   clock <- install_fake_clock(g)
