@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fmisc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,12 @@
       <small>Source: <a href="https://github.com/fabiandistler/fmisc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="fmisc-040">fmisc 0.4.0<a class="anchor" aria-label="anchor" href="#fmisc-040"></a></h2>
+<ul><li>
+<strong>Breaking:</strong> fmisc now requires <code>R (&gt;= 4.1)</code> and no longer installs on R 3.5 to 4.0: gh 1.5.0, the first gh with the fix below, needs R 4.1. Upgrade R to 4.1 or later, or stay on fmisc 0.3.1 (<a href="https://github.com/fabiandistler/fmisc/issues/83" class="external-link">#83</a>).</li>
+<li>fmisc now requires <code>gh (&gt;= 1.5.0)</code>, whose responses no longer keep the request headers and with them the GitHub token (RSEC-2025-0 / CVE-2025-54956), and declares <code>jsonlite (&gt;= 1.8.8)</code> in Suggests (RSEC-2023-3 / CVE-2023-33460). Reinstall jsonlite if you run <code><a href="../reference/agent_run.html">agent_run()</a></code> with an older one (<a href="https://github.com/fabiandistler/fmisc/issues/83" class="external-link">#83</a>, <a href="https://github.com/fabiandistler/fmisc/issues/84" class="external-link">#84</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.1" id="fmisc-031">fmisc 0.3.1<a class="anchor" aria-label="anchor" href="#fmisc-031"></a></h2>
 <ul><li>

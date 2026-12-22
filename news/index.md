@@ -1,5 +1,20 @@
 # Changelog
 
+## fmisc 0.4.0
+
+- **Breaking:** fmisc now requires `R (>= 4.1)` and no longer installs
+  on R 3.5 to 4.0: gh 1.5.0, the first gh with the fix below, needs R
+  4.1. Upgrade R to 4.1 or later, or stay on fmisc 0.3.1
+  ([\#83](https://github.com/fabiandistler/fmisc/issues/83)).
+- fmisc now requires `gh (>= 1.5.0)`, whose responses no longer keep the
+  request headers and with them the GitHub token (RSEC-2025-0 /
+  CVE-2025-54956), and declares `jsonlite (>= 1.8.8)` in Suggests
+  (RSEC-2023-3 / CVE-2023-33460). Reinstall jsonlite if you run
+  [`agent_run()`](https://fabiandistler.github.io/fmisc/reference/agent_run.md)
+  with an older one
+  ([\#83](https://github.com/fabiandistler/fmisc/issues/83),
+  [\#84](https://github.com/fabiandistler/fmisc/issues/84)).
+
 ## fmisc 0.3.1
 
 - [`use_make2()`](https://fabiandistler.github.io/fmisc/reference/use_make2.md)
