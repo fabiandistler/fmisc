@@ -156,6 +156,35 @@ test_that("with_retry .message toggles retry chatter", {
   expect_length(quiet, 0L)
 })
 
+test_that("with_retry sleeps backoff^attempt seconds before each retry", {
+  g <- with_retry(
+    function() stop("boom"),
+    max_tries = 4,
+    backoff = 3,
+    .jitter = FALSE
+  )
+  clock <- install_fake_clock(g)
+  expect_error(g(), class = "fmisc_retry_exhausted")
+  expect_equal(clock$sleeps, c(3, 9, 27))
+})
+
+test_that("with_retry jitter multiplies the delay by a uniform factor", {
+  jitter_factor <- withr::with_seed(42, stats::runif(1, 0.5, 1.5))
+  g <- with_retry(function() stop("boom"), max_tries = 2, backoff = 2)
+  clock <- install_fake_clock(g)
+  withr::with_seed(42, expect_error(g(), class = "fmisc_retry_exhausted"))
+  expect_equal(clock$sleeps, 2 * jitter_factor)
+})
+
+test_that("with_retry accepts max_tries = 1 and needs a class in .on_error", {
+  expect_no_error(with_retry(identity, max_tries = 1))
+  expect_no_error(with_retry(identity, .on_error = "http_error_503"))
+  expect_error(
+    with_retry(identity, .on_error = character(0)),
+    class = "fmisc_decorator_error"
+  )
+})
+
 test_that("with_timing attribute mode attaches elapsed and does not print", {
   f <- function(x) x + 1
   g <- with_timing(f, .report = "attribute")
@@ -202,6 +231,38 @@ test_that("with_timing threshold suppresses reporting below cutoff", {
   expect_length(events, 0L)
 })
 
+# proc.time() cannot be faked (see helper-fake-clock.R), so these two tests
+# bound the reported time by the time measured around the call.
+test_that("with_timing passes the elapsed time to the callback", {
+  reported <- NULL
+  cb <- function(name, elapsed, ok) {
+    reported <<- elapsed
+  }
+  g <- with_timing(function() "done", .report = "callback", .callback = cb)
+  before <- proc.time()[["elapsed"]]
+  g()
+  after <- proc.time()[["elapsed"]]
+  expect_gte(reported, 0)
+  expect_lte(reported, after - before)
+})
+
+test_that("with_timing attribute mode attaches the elapsed time", {
+  g <- with_timing(function() "done", .report = "attribute")
+  before <- proc.time()[["elapsed"]]
+  elapsed <- attr(g(), "elapsed")
+  after <- proc.time()[["elapsed"]]
+  expect_gte(elapsed, 0)
+  expect_lte(elapsed, after - before)
+})
+
+test_that("with_timing accepts .threshold = 0 and rejects a negative one", {
+  expect_no_error(with_timing(identity, .threshold = 0))
+  expect_error(
+    with_timing(identity, .threshold = -1),
+    class = "fmisc_decorator_error"
+  )
+})
+
 test_that("with_logging invokes custom logger with call/success/error events", {
   events <- list()
   logger <- function(event, data) {
@@ -220,6 +281,15 @@ test_that("with_logging invokes custom logger with call/success/error events", {
   boom <- with_logging(function() stop("oops"), .logger = logger2)
   expect_error(boom(), "oops")
   expect_true("error" %in% events2)
+})
+
+test_that("with_logging passes the deparsed arguments and result", {
+  logged <- list()
+  logger <- function(event, data) logged[[event]] <<- data
+  g <- with_logging(function(x, y) x + y, .logger = logger, .log_result = TRUE)
+  g(1L, 2L)
+  expect_equal(logged$call$args_str, "1L, 2L")
+  expect_equal(logged$success$result_str, "3L")
 })
 
 test_that("with_cache caches subsequent calls with the same arguments", {
@@ -286,6 +356,23 @@ test_that("with_cache .max_size evicts oldest (LRU)", {
   expect_equal(counter, 4L)
 })
 
+test_that("with_cache accepts positive limits and rejects zero", {
+  expect_no_error(with_cache(identity, .max_size = 1, .ttl = 1))
+  expect_error(
+    with_cache(identity, .max_size = 0),
+    class = "fmisc_decorator_error"
+  )
+  expect_error(with_cache(identity, .ttl = 0), class = "fmisc_decorator_error")
+})
+
+test_that("with_cache stack label names only the finite limits", {
+  expect_equal(attr(with_cache(identity), "fmisc_stack"), "with_cache")
+  expect_equal(
+    attr(with_cache(identity, .max_size = 10, .ttl = 60), "fmisc_stack"),
+    "with_cache(.max_size = 10, .ttl = 60)"
+  )
+})
+
 test_that("with_rate_limit errors when limit exceeded and .wait=FALSE", {
   g <- with_rate_limit(function() "ok", n = 2, period = 60, .wait = FALSE)
   expect_equal(g(), "ok")
@@ -311,6 +398,44 @@ test_that("with_rate_limit validates inputs", {
     with_rate_limit(identity, n = 1, period = 0),
     class = "fmisc_decorator_error"
   )
+  expect_no_error(with_rate_limit(identity, n = 1, period = 0.5))
+})
+
+test_that("with_rate_limit lets the first n calls through without waiting", {
+  g <- with_rate_limit(function() "ok", n = 2, period = 10)
+  clock <- install_fake_clock(g)
+  expect_no_error(g())
+  expect_no_error(g())
+  expect_length(clock$sleeps, 0L)
+})
+
+test_that("with_rate_limit waits until the oldest call leaves the window", {
+  g <- with_rate_limit(function() "ok", n = 1, period = 10)
+  clock <- install_fake_clock(g)
+  g()
+  clock$advance(3)
+  g()
+  expect_equal(clock$sleeps, 7)
+})
+
+test_that("with_rate_limit frees a slot when the oldest call is period old", {
+  g <- with_rate_limit(function() "ok", n = 1, period = 10, .wait = FALSE)
+  clock <- install_fake_clock(g)
+  g()
+  clock$advance(10)
+  expect_no_error(g())
+})
+
+test_that("with_rate_limit keeps the calls still in the window after a wait", {
+  g <- with_rate_limit(function() "ok", n = 2, period = 10)
+  clock <- install_fake_clock(g)
+  g() # runs at 1000
+  clock$advance(1)
+  g() # runs at 1001
+  clock$advance(1)
+  g() # waits until the call at 1000 expires, runs at 1010
+  g() # the call at 1001 is still in the window, waits and runs at 1011
+  expect_equal(clock$sleeps, c(8, 1))
 })
 
 test_that("decorate composes decorators left-to-right", {
@@ -347,6 +472,14 @@ test_that("undecorate(depth =) unwraps multiple layers", {
   expect_error(undecorate(g2, depth = "two"), class = "fmisc_decorator_error")
   expect_error(undecorate(g2, depth = NA), class = "fmisc_decorator_error")
   expect_error(undecorate(g2, depth = NaN), class = "fmisc_decorator_error")
+})
+
+test_that("undecorate accepts depth = 1 and rejects a depth below 1", {
+  expect_no_error(undecorate(identity, depth = 1))
+  expect_error(
+    undecorate(identity, depth = 0.5),
+    class = "fmisc_decorator_error"
+  )
 })
 
 test_that("pipe composition preserves is_decorated", {
@@ -394,4 +527,20 @@ test_that("print.fmisc_decorated shows the stack outermost-first", {
   expect_length(retry_line, 1L)
   expect_lt(grep("with_timing", out), grep("with_retry", out))
   expect_output(print(f), "^function")
+})
+
+test_that("decorator labels keep a value of exactly 24 characters", {
+  name <- strrep("x", 22) # deparses to 24 characters with its quotes
+  expect_equal(
+    attr(with_logging(identity, .name = name), "fmisc_stack"),
+    sprintf('with_logging(.name = "%s")', name)
+  )
+})
+
+test_that("print.fmisc_decorated keeps a function of exactly 60 characters", {
+  inner <- function(x) paste0(x, "0123456789012345678901234567890123")
+  fn_str <- paste(deparse(inner), collapse = "")
+  expect_equal(nchar(fn_str), 60L)
+  out <- utils::capture.output(print(with_timing(inner)))
+  expect_equal(out[length(out)], paste0("-> ", fn_str))
 })
