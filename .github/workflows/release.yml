@@ -17,4 +17,4 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: fabiandistler/agents/.github/workflows/factory-release.yml@85cf23b5d854056d841435417b9a6cd824282da2 # v0.2.0
+    uses: fabiandistler/agents/.github/workflows/factory-release.yml@6aad12ead9c3306f89c6cbf5e57ceda1355db270 # v0.6.0
